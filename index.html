@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Critère GPT–Yannick de colinéarité</title>
+
+    <!--
+    Créé par ChatGPT et Yannick PEROL
+    -->
+
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <style>
+        :root{
+            --primary:#4a90e2;
+            --primary-dark:#357ABD;
+            --bg:#eef2f7;
+            --card:#fff;
+            --muted:#555;
+        }
+        html,body{height:100%}
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height:100vh;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            width: 100%;
+        }
+
+        main {
+            max-width: 820px;
+            padding: 24px;
+            width:100%;
+            box-sizing:border-box;
+        }
+
+        .section {
+            background: var(--card);
+            padding: 20px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+
+        .inputs {
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px 18px;
+            align-items:center;
+            margin-top:8px;
+        }
+
+        label {
+            display:flex;
+            gap:6px;
+            align-items:center;
+            font-size:14px;
+        }
+
+        input[type="number"] {
+            width: 90px;
+            padding:6px 8px;
+            border-radius:6px;
+            border:1px solid #cfd8e3;
+            font-size:14px;
+        }
+
+        .controls {
+            margin-top:12px;
+            display:flex;
+            gap:10px;
+            align-items:center;
+            flex-wrap:wrap;
+        }
+
+        button {
+            padding: 8px 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size:14px;
+        }
+
+        button:hover { background-color: var(--primary-dark); }
+
+        .result {
+            margin-top: 12px;
+            font-weight: bold;
+            font-size:15px;
+        }
+
+        .example {
+            font-style: italic;
+            color: var(--muted);
+        }
+
+        code { background:#f3f6fa; padding:2px 6px; border-radius:4px; font-family:monospace; }
+
+        @media (max-width:520px){
+            input[type="number"]{ width:100% }
+            .inputs{ flex-direction:column; align-items:stretch; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Critère GPT–Yannick de colinéarité</h1>
+</header>
+
+<main>
+    <!-- Explication -->
+    <div class="section">
+        <h2>Explication du critère</h2>
+        <p>
+            Soient deux vecteurs :<br>
+            u(x₁ ; y₁) et v(x₂ ; y₂).
+        </p>
+        <p>
+            Un critère robuste utilisable dans tous les cas est le déterminant :
+        </p>
+        <p>
+            <strong>u et v sont colinéaires ⇔ x₁·y₂ − x₂·y₁ = 0</strong>
+        </p>
+        <p class="example">
+            Exemple :<br>
+            u(2 ; 1) et v(4 ; 2) → colinéaires ✅<br>
+            u(3 ; 2) et v(1 ; 2) → pas colinéaires ❌
+        </p>
+    </div>
+
+    <!-- Vérificateur interactif -->
+    <div class="section">
+        <h2>Vérificateur interactif</h2>
+        <p>Entrez les coordonnées des vecteurs :</p>
+
+        <div class="inputs" role="group" aria-label="Coordonnées des vecteurs">
+            <label for="x1">u(x₁) : <input type="number" id="x1" step="any" placeholder="x₁"></label>
+            <label for="y1">u(y₁) : <input type="number" id="y1" step="any" placeholder="y₁"></label>
+            <label for="x2">v(x₂) : <input type="number" id="x2" step="any" placeholder="x₂"></label>
+            <label for="y2">v(y₂) : <input type="number" id="y2" step="any" placeholder="y₂"></label>
+        </div>
+
+        <div class="controls">
+            <button id="checkBtn">Vérifier</button>
+            <button id="clearBtn" type="button">Effacer</button>
+        </div>
+
+        <div class="result" id="result" aria-live="polite"></div>
+    </div>
+
+    <!-- Conseils et cas particuliers -->
+    <div class="section">
+        <h2>Conseils et cas particuliers</h2>
+        <ul>
+            <li>Le critère par ratio x/y est valable si y₁ et y₂ ≠ 0, mais il échoue pour les vecteurs horizontaux ou verticaux.</li>
+            <li>Le déterminant <code>x₁·y₂ − x₂·y₁ = 0</code> fonctionne dans tous les cas (y compris si y₁ ou y₂ = 0).</li>
+            <li>Le vecteur nul (0;0) est considéré colinéaire avec tous les vecteurs.</li>
+            <li>Pour des calculs numériques, une petite tolérance est utilisée pour tenir compte des arrondis.</li>
+        </ul>
+    </div>
+</main>
+
+<script>
+(function(){
+    const eps = 1e-9;
+    const el = id => document.getElementById(id);
+    const result = el('result');
+
+    function fmt(n){
+        if (Number.isNaN(n)) return '—';
+        return Math.abs(n) < 1e-12 ? '0' : (Math.round(n*1e12)/1e12).toString();
+    }
+
+    function checkColinear() {
+        const x1 = parseFloat(el("x1").value);
+        const y1 = parseFloat(el("y1").value);
+        const x2 = parseFloat(el("x2").value);
+        const y2 = parseFloat(el("y2").value);
+
+        if ([el("x1").value, el("y1").value, el("x2").value, el("y2").value].some(v => v === "")) {
+            result.textContent = "Veuillez remplir toutes les coordonnées.";
+            result.style.color = "crimson";
+            return;
+        }
+
+        if ([x1,y1,x2,y2].some(v => Number.isNaN(v))) {
+            result.textContent = "Entrée invalide : utilisez des nombres.";
+            result.style.color = "crimson";
+            return;
+        }
+
+        // vecteur nul
+        const isZeroU = Math.abs(x1) < eps && Math.abs(y1) < eps;
+        const isZeroV = Math.abs(x2) < eps && Math.abs(y2) < eps;
+
+        if (isZeroU || isZeroV) {
+            result.textContent = "Au moins un vecteur est nul → colinéaire ✅";
+            result.style.color = "green";
+            return;
+        }
+
+        const det = x1 * y2 - x2 * y1;
+
+        if (Math.abs(det) < 1e-9) {
+            let details = `Dét = ${fmt(det)} → colinéaires ✅`;
+            // si possible afficher ratio
+            if (Math.abs(y1) > eps && Math.abs(y2) > eps) {
+                details += ` (x₁/y₁ = ${fmt(x1/y1)}, x₂/y₂ = ${fmt(x2/y2)})`;
+            }
+            result.textContent = details;
+            result.style.color = "green";
+        } else {
+            result.textContent = `Dét = ${fmt(det)} ≠ 0 → pas colinéaires ❌`;
+            result.style.color = "crimson";
+        }
+    }
+
+    function clearInputs(){
+        el("x1").value = "";
+        el("y1").value = "";
+        el("x2").value = "";
+        el("y2").value = "";
+        result.textContent = "";
+    }
+
+    el('checkBtn').addEventListener('click', checkColinear);
+    el('clearBtn').addEventListener('click', clearInputs);
+
+    // support Enter key
+    ['x1','y1','x2','y2'].forEach(id => {
+        el(id).addEventListener('keydown', function(e){
+            if (e.key === 'Enter') checkColinear();
+        });
+    });
+})();
+</script>
+
+</body>
+</html>
